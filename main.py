@@ -30,23 +30,44 @@ SITES = {
     "chatgpt": "https://chatgpt.com",
 }
 
-APPS = {  # Windows commands; edit for your OS
-    "notepad": "notepad",
-    "calculator": "calc",
-    "paint": "mspaint",
-    "command prompt": "cmd",
-}
+SYSTEM = platform.system()  # "Darwin" = Mac, "Windows", "Linux"
 
-engine = pyttsx3.init()
-engine.setProperty("rate", 175)
+if SYSTEM == "Darwin":  # Mac app names (as shown in Applications folder)
+    APPS = {
+        "safari": "Safari",
+        "chrome": "Google Chrome",
+        "calculator": "Calculator",
+        "notes": "Notes",
+        "terminal": "Terminal",
+        "vs code": "Visual Studio Code",
+        "music": "Music",
+        "settings": "System Settings",
+    }
+elif SYSTEM == "Windows":
+    APPS = {
+        "notepad": "notepad",
+        "calculator": "calc",
+        "paint": "mspaint",
+        "command prompt": "cmd",
+    }
+else:
+    APPS = {"calculator": "gnome-calculator", "terminal": "gnome-terminal"}
+
+engine = None
+if SYSTEM != "Darwin":  # Mac uses the built-in `say` command instead
+    engine = pyttsx3.init()
+    engine.setProperty("rate", 175)
 client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY
 history = []
 
 
 def speak(text):
     print(f"Jarvis: {text}")
-    engine.say(text)
-    engine.runAndWait()
+    if SYSTEM == "Darwin":
+        subprocess.run(["say", text])
+    else:
+        engine.say(text)
+        engine.runAndWait()
 
 
 def listen():
@@ -95,8 +116,10 @@ def open_app(name):
     cmd = APPS.get(name)
     if not cmd:
         return False
-    if platform.system() == "Windows":
+    if SYSTEM == "Windows":
         os.startfile(cmd)
+    elif SYSTEM == "Darwin":
+        subprocess.Popen(["open", "-a", cmd])
     else:
         subprocess.Popen([cmd])
     return True
