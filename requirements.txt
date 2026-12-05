@@ -1,0 +1,7 @@
+anthropic
+pyttsx3
+SpeechRecognition
+PyAudio
+wikipedia
+pyautogui
+python-dotenv
